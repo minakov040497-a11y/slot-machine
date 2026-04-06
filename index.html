@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Слот-машина | Розыгрыш</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+        .slot-machine {
+            background: #2c2c3e;
+            border-radius: 30px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+        }
+        .reels {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+        .reel {
+            width: 100px;
+            height: 100px;
+            background: #fff;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.2), 0 5px 10px rgba(0,0,0,0.3);
+        }
+        button {
+            background: #ff4757;
+            color: white;
+            border: none;
+            font-size: 24px;
+            font-weight: bold;
+            padding: 15px 40px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            width: 100%;
+            max-width: 250px;
+        }
+        button:hover { transform: scale(1.05); }
+        button:active { transform: scale(0.95); }
+        .result {
+            margin-top: 30px;
+            font-size: 18px;
+            color: white;
+            background: rgba(0,0,0,0.5);
+            padding: 15px;
+            border-radius: 15px;
+        }
+        .attempts {
+            margin-top: 15px;
+            color: #aaa;
+            font-size: 14px;
+        }
+        h1 { color: white; margin: 0 0 10px 0; font-size: 24px; }
+        p { color: #ccc; margin: 0 0 20px 0; }
+        @media (max-width: 480px) {
+            .reel { width: 70px; height: 70px; font-size: 40px; }
+            button { font-size: 20px; padding: 12px 30px; }
+            h1 { font-size: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="slot-machine">
+        <h1>🎰 ОДНОРУКИЙ БАНДИТ 🎰</h1>
+        <p>Прокрути и выиграй приз!</p>
+        
+        <div class="reels">
+            <div class="reel" id="reel1">🍒</div>
+            <div class="reel" id="reel2">🍒</div>
+            <div class="reel" id="reel3">🍒</div>
+        </div>
+        
+        <button id="spinBtn">🎲 КРУТИТЬ 🎲</button>
+        
+        <div class="result" id="result">
+            Нажми на кнопку, чтобы начать
+        </div>
+        <div class="attempts" id="attempts">
+            Попыток осталось: <span id="attemptsCount">5</span>
+        </div>
+    </div>
+
+    <script>
+        const symbols = ["🍒", "🍋", "🔔", "⭐", "💎"];
+        let attempts = 5;
+        let isSpinning = false;
+        
+        const reel1 = document.getElementById('reel1');
+        const reel2 = document.getElementById('reel2');
+        const reel3 = document.getElementById('reel3');
+        const spinBtn = document.getElementById('spinBtn');
+        const resultDiv = document.getElementById('result');
+        const attemptsSpan = document.getElementById('attemptsCount');
+        
+        function getRandomSymbol() {
+            return symbols[Math.floor(Math.random() * symbols.length)];
+        }
+        
+        function spinReel(reel, duration, finalSymbol) {
+            return new Promise(resolve => {
+                let spins = 0;
+                const maxSpins = 20;
+                const interval = setInterval(() => {
+                    reel.textContent = getRandomSymbol();
+                    spins++;
+                    if (spins >= maxSpins) {
+                        clearInterval(interval);
+                        reel.textContent = finalSymbol;
+                        resolve();
+                    }
+                }, duration / maxSpins);
+            });
+        }
+        
+        async function spin() {
+            if (isSpinning) return;
+            if (attempts <= 0) {
+                resultDiv.innerHTML = "❌ У вас закончились попытки! ❌<br>Сделайте репост, чтобы получить +3 попытки.";
+                return;
+            }
+            
+            isSpinning = true;
+            spinBtn.disabled = true;
+            
+            const result = [getRandomSymbol(), getRandomSymbol(), getRandomSymbol()];
+            
+            await Promise.all([
+                spinReel(reel1, 1000, result[0]),
+                spinReel(reel2, 1000, result[1]),
+                spinReel(reel3, 1000, result[2])
+            ]);
+            
+            attempts--;
+            attemptsSpan.textContent = attempts;
+            
+            if (result[0] === result[1] && result[1] === result[2]) {
+                resultDiv.innerHTML = `🎉🎉🎉 ДЖЕКПОТ! 🎉🎉🎉<br>${result[0]} ${result[1]} ${result[2]}<br><strong>ВЫ ВЫИГРАЛИ!</strong><br>Напишите в сообщения группы, чтобы получить приз!`;
+            } else {
+                resultDiv.innerHTML = `❌ НЕ ПОВЕЗЛО ❌<br>${result[0]} ${result[1]} ${result[2]}<br>Попробуйте ещё раз!`;
+            }
+            
+            isSpinning = false;
+            spinBtn.disabled = false;
+        }
+        
+        spinBtn.addEventListener('click', spin);
+        
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.has('attempts')) {
+            attempts = parseInt(urlParams.get('attempts'));
+            attemptsSpan.textContent = attempts;
+        }
+    </script>
+</body>
+</html>
