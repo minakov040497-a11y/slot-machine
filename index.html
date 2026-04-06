@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Слот-машина | Розыгрыш</title>
+    <title>Слот-машина | Баскетбольный магазин 23/55</title>
     <style>
         * { box-sizing: border-box; }
         body {
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            background: linear-gradient(135deg, #1a1a2e 0%, #0f0f1a 100%);
             min-height: 100vh;
             display: flex;
             justify-content: center;
@@ -22,8 +22,35 @@
             padding: 30px;
             box-shadow: 0 20px 40px rgba(0,0,0,0.4);
             text-align: center;
-            max-width: 500px;
+            max-width: 550px;
             width: 100%;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: #ff4757;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+        .logo-text {
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .logo-text small {
+            font-size: 12px;
+            color: #aaa;
+            font-weight: normal;
         }
         .reels {
             display: flex;
@@ -71,19 +98,67 @@
             color: #aaa;
             font-size: 14px;
         }
-        h1 { color: white; margin: 0 0 10px 0; font-size: 24px; }
-        p { color: #ccc; margin: 0 0 20px 0; }
+        .prizes {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #444;
+        }
+        .prizes-title {
+            color: #ff4757;
+            font-size: 14px;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        .prize-list {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .prize-item {
+            text-align: center;
+            width: 80px;
+        }
+        .prize-emoji {
+            font-size: 40px;
+            background: #1a1a2e;
+            border-radius: 15px;
+            padding: 10px;
+            display: inline-block;
+        }
+        .prize-name {
+            color: white;
+            font-size: 11px;
+            margin-top: 8px;
+            font-weight: bold;
+        }
+        .prize-desc {
+            color: #aaa;
+            font-size: 10px;
+        }
+        h1 { color: white; margin: 0 0 5px 0; font-size: 22px; }
+        .subtitle { color: #aaa; font-size: 12px; margin-bottom: 20px; }
         @media (max-width: 480px) {
             .reel { width: 70px; height: 70px; font-size: 40px; }
             button { font-size: 20px; padding: 12px 30px; }
-            h1 { font-size: 20px; }
+            .prize-item { width: 60px; }
+            .prize-emoji { font-size: 30px; }
         }
     </style>
 </head>
 <body>
     <div class="slot-machine">
+        <div class="logo">
+            <div class="logo-icon">🏀</div>
+            <div class="logo-text">
+                БАСКЕТБОЛЬНЫЙ МАГАЗИН<br>
+                <small>23/55</small>
+            </div>
+        </div>
+        
         <h1>🎰 ОДНОРУКИЙ БАНДИТ 🎰</h1>
-        <p>Прокрути и выиграй приз!</p>
+        <div class="subtitle">Прокрути и выиграй приз!</div>
         
         <div class="reels">
             <div class="reel" id="reel1">🍒</div>
@@ -97,12 +172,38 @@
             Нажми на кнопку, чтобы начать
         </div>
         <div class="attempts" id="attempts">
-            Попыток осталось: <span id="attemptsCount">5</span>
+            🎟️ Попыток осталось: <span id="attemptsCount">5</span>
+        </div>
+        
+        <div class="prizes">
+            <div class="prizes-title">🎁 ЧТО МОЖНО ВЫИГРАТЬ 🎁</div>
+            <div class="prize-list">
+                <div class="prize-item">
+                    <div class="prize-emoji">👟</div>
+                    <div class="prize-name">Nike JA 3</div>
+                    <div class="prize-desc">Кроссовки</div>
+                </div>
+                <div class="prize-item">
+                    <div class="prize-emoji">👕</div>
+                    <div class="prize-name">Футболка NBA</div>
+                    <div class="prize-desc">Оригинал</div>
+                </div>
+                <div class="prize-item">
+                    <div class="prize-emoji">💰</div>
+                    <div class="prize-name">Скидка 1000₽</div>
+                    <div class="prize-desc">На первый заказ</div>
+                </div>
+                <div class="prize-item">
+                    <div class="prize-emoji">🚚</div>
+                    <div class="prize-name">Бесплатная доставка</div>
+                    <div class="prize-desc">По России</div>
+                </div>
+            </div>
         </div>
     </div>
 
     <script>
-        const symbols = ["🍒", "🍋", "🔔", "⭐", "💎"];
+        const symbols = ["🍒", "🍋", "🔔", "⭐", "💎", "🏀"];
         let attempts = 5;
         let isSpinning = false;
         
@@ -136,7 +237,7 @@
         async function spin() {
             if (isSpinning) return;
             if (attempts <= 0) {
-                resultDiv.innerHTML = "❌ У вас закончились попытки! ❌<br>Сделайте репост, чтобы получить +3 попытки.";
+                resultDiv.innerHTML = "❌ У вас закончились попытки! ❌<br>📢 Сделайте <strong>РЕПОСТ</strong> этой записи, чтобы получить +3 попытки!";
                 return;
             }
             
@@ -155,9 +256,13 @@
             attemptsSpan.textContent = attempts;
             
             if (result[0] === result[1] && result[1] === result[2]) {
-                resultDiv.innerHTML = `🎉🎉🎉 ДЖЕКПОТ! 🎉🎉🎉<br>${result[0]} ${result[1]} ${result[2]}<br><strong>ВЫ ВЫИГРАЛИ!</strong><br>Напишите в сообщения группы, чтобы получить приз!`;
+                resultDiv.innerHTML = `🎉🎉🎉 ДЖЕКПОТ! 🎉🎉🎉<br>${result[0]} ${result[1]} ${result[2]}<br><strong style="color:#ff4757">ВЫ ВЫИГРАЛИ!</strong><br>📩 Напишите в сообщения группы, чтобы получить приз!<br>👉 <a href="https://vk.me/basket2355" style="color:#ff4757" target="_blank">vk.me/basket2355</a>`;
             } else {
-                resultDiv.innerHTML = `❌ НЕ ПОВЕЗЛО ❌<br>${result[0]} ${result[1]} ${result[2]}<br>Попробуйте ещё раз!`;
+                let message = `❌ НЕ ПОВЕЗЛО ❌<br>${result[0]} ${result[1]} ${result[2]}<br>Попробуйте ещё раз!`;
+                if (attempts === 0) {
+                    message += `<br><br>📢 Попытки закончились! Сделайте <strong>РЕПОСТ</strong> и вернитесь сюда по ссылке из комментария бота!`;
+                }
+                resultDiv.innerHTML = message;
             }
             
             isSpinning = false;
